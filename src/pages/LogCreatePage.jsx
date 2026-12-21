@@ -1,11 +1,25 @@
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
+import LogForm from '../components/logs/LogForm.jsx'
+import { createLog } from '../lib/logsApi.js'
+import { createEmptyLog } from '../lib/validateLog.js'
 
 export default function LogCreatePage() {
+  const navigate = useNavigate()
+
+  async function handleSubmit(payload) {
+    const created = await createLog(payload)
+    navigate(`/logs/${created.id}`)
+  }
+
   return (
     <section>
       <h1>새 학습 기록</h1>
-      <p>등록 폼은 LogForm 컴포넌트를 만든 뒤 이 자리에 넣는다.</p>
-      <Link to="/logs">목록으로</Link>
+      <LogForm
+        initialValues={createEmptyLog()}
+        onSubmit={handleSubmit}
+        submitLabel="등록"
+        onCancel={() => navigate('/logs')}
+      />
     </section>
   )
 }

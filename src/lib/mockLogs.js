@@ -1,4 +1,4 @@
-// 임시 데이터: Supabase 연동 전까지 라우팅과 화면 이동을 확인하는 용도. 연동 후 삭제한다.
+// 임시 데이터: Supabase 연동 전까지 logsApi.js의 메모리 저장소 초기값으로 쓴다. 연동 후 삭제한다.
 export const MOCK_LOGS = [
   {
     id: 1,
@@ -25,7 +25,3 @@ export const MOCK_LOGS = [
     studied_on: '2026-12-20',
   },
 ]
-
-export function findMockLog(id) {
-  return MOCK_LOGS.find((log) => String(log.id) === String(id)) ?? null
-}
