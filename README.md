@@ -1,16 +1,253 @@
-# React + Vite
+# 학습 기록: React로 만든 SPA
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+공부한 내용을 적고 다시 찾아보는 웹 서비스를 만들었다. 제목, 분류, 학습 시간, 날짜, 내용을 등록하고 고치고 지울 수 있다. 분류를 고르면 해당하는 기록만 보이고, 저장하거나 지우면 화면 아래에 알림이 뜬다. 데이터는 인터넷의 데이터베이스에 저장되어 새로고침해도 남는다. 배포한 주소에서 조회, 등록, 수정, 삭제가 모두 동작하는 것을 확인했다.
 
-Currently, two official plugins are available:
+- 배포 주소: https://codyssey-main-1-2-react-study-log.vercel.app/
+- 소스 코드: https://github.com/Asheli1a/Codyssey-main_1-2_react-study-log
+- 문제 해결 기록: [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 목차
 
-## React Compiler
+- [1. 실행 방법](#1-실행-방법)
+  - [1.1 준비](#11-준비)
+  - [1.2 설치와 실행](#12-설치와-실행)
+- [2. 기술 스택](#2-기술-스택)
+- [3. 화면과 라우트](#3-화면과-라우트)
+- [4. 폴더 구조](#4-폴더-구조)
+- [5. 과제 목표별 설명](#5-과제-목표별-설명)
+  - [5.1 컴포넌트가 필요한 이유와 나눈 기준](#51-컴포넌트가-필요한-이유와-나눈-기준)
+  - [5.2 props와 state, 상태를 둔 위치](#52-props와-state-상태를-둔-위치)
+  - [5.3 useEffect의 실행 시점과 데이터 요청](#53-useeffect의-실행-시점과-데이터-요청)
+  - [5.4 로딩, 성공, 실패, 빈 상태의 표현](#54-로딩-성공-실패-빈-상태의-표현)
+  - [5.5 등록 기능으로 본 전체 연결](#55-등록-기능으로-본-전체-연결)
+- [6. 상태 변경이 렌더링으로 이어지는 지점](#6-상태-변경이-렌더링으로-이어지는-지점)
+- [7. 폼 검증과 실패 처리](#7-폼-검증과-실패-처리)
+- [8. 보너스 과제](#8-보너스-과제)
+- [9. 환경변수와 접근 권한](#9-환경변수와-접근-권한)
+- [10. 검증 기록](#10-검증-기록)
+  - [10.1 배포 환경 확인](#101-배포-환경-확인)
+  - [10.2 자동화 브라우저 확인](#102-자동화-브라우저-확인)
+  - [10.3 키보드와 코드 점검](#103-키보드와-코드-점검)
+- [11. 한계](#11-한계)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 1. 실행 방법
 
-## Expanding the Oxlint configuration
+### 1.1 준비
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Node.js와 Supabase 프로젝트가 필요하다. 개발할 때 Node.js 26.15.1과 npm 11.21.3을 사용했다.
+
+1. Supabase 프로젝트를 만들고 SQL Editor에서 [supabase/schema.sql](supabase/schema.sql)을 한 번 실행한다. 테이블, 접근 권한, 예시 기록 3건이 만들어진다.
+2. Supabase의 Project URL과 Publishable key를 확인한다. Secret key는 사용하지 않는다.
+
+### 1.2 설치와 실행
+
+```bash
+git clone https://github.com/Asheli1a/Codyssey-main_1-2_react-study-log.git
+cd Codyssey-main_1-2_react-study-log
+npm ci
+```
+
+`.env.example`을 복사해 `.env`를 만들고 두 값을 채운다.
+
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+```
+
+| 명령 | 용도 |
+|---|---|
+| `npm run dev` | 개발 서버 실행 (`http://localhost:5173`) |
+| `npm run lint` | Oxlint 코드 검사 |
+| `npm run build` | 배포용 빌드 |
+| `npm run preview` | 빌드 결과 확인 |
+
+`.env`를 바꾸면 개발 서버를 다시 실행해야 한다. 이 저장소는 SHA-256 형식이라 복제하려면 Git 2.30 이상이 필요하다.
+
+## 2. 기술 스택
+
+| 구분 | 사용한 기술 | 용도 |
+|---|---|---|
+| 화면 | React 19, JavaScript | 컴포넌트와 상태 관리 |
+| 라우팅 | React Router 8 | 주소에 따른 화면 전환 |
+| 데이터 | Supabase | 원격 데이터베이스 |
+| 빌드와 검사 | Vite 8, Oxlint | 개발 서버, 빌드, 코드 검사 |
+| 스타일 | 순수 CSS | 전체 화면 스타일 |
+| 배포 | Vercel | `main` 푸시 시 자동 배포 |
+
+## 3. 화면과 라우트
+
+| 주소 | 화면 | 하는 일 |
+|---|---|---|
+| `/` | 홈 | 기록 수, 총 학습 시간, 최근 기록 3건 |
+| `/logs` | 목록 | 기록 목록과 분류 필터 |
+| `/logs/new` | 등록 | 입력 폼과 내용 미리보기 |
+| `/logs/:id` | 상세 | 기록 한 건 조회, 삭제 |
+| `/logs/:id/edit` | 수정 | 기존 값을 채운 입력 폼 |
+| `*` | Not Found | 잘못된 주소 안내 |
+
+모든 화면에 공통 헤더와 네비게이션을 적용했다. `AppLayout`이 헤더를 유지하고 `<Outlet>` 자리에서 페이지만 바뀐다. 배포 환경에서는 `vercel.json`이 모든 주소를 `index.html`로 보내므로 `/logs/1`을 직접 열거나 새로고침해도 화면이 나온다.
+
+## 4. 폴더 구조
+
+```
+src/
+  pages/        라우트 단위 화면 6개
+  components/
+    layout/     공통 레이아웃과 헤더
+    ui/         주제와 무관한 UI 컴포넌트
+    logs/       학습 기록을 다루는 컴포넌트
+  hooks/        useLogs, useLog
+  context/      알림 전역 상태
+  lib/          Supabase 연결, CRUD 함수, 검증 규칙
+supabase/
+  schema.sql    테이블, 권한, 예시 데이터
+  reset.sql     예시 데이터 3건으로 되돌리기
+```
+
+`supabase/reset.sql`은 모든 기록을 지우므로 남길 기록이 있으면 먼저 내보내야 한다.
+
+## 5. 과제 목표별 설명
+
+### 5.1 컴포넌트가 필요한 이유와 나눈 기준
+
+컴포넌트가 필요한 이유는 같은 UI를 한 곳에서 관리하고, 화면의 각 부분이 맡은 일을 분명히 하기 위해서다. 예를 들어 실패 화면을 페이지마다 따로 만들면 문구나 버튼을 바꿀 때 모든 페이지를 고쳐야 하지만, `ErrorState`로 통일하면 파일 하나만 고치면 된다.
+
+나눈 기준은 세 가지다.
+
+- **데이터를 아는가**: 페이지 컴포넌트는 데이터를 요청하고 이동을 결정한다. UI 컴포넌트는 Supabase를 직접 부르지 않고 props로 받은 값만 표시한다.
+- **두 곳 이상에서 쓰는가**: `LogForm`은 등록과 수정에서, `LogList`는 홈과 목록에서 함께 쓴다.
+- **학습 기록이라는 주제를 아는가**: 주제와 무관하면 `ui`, 기록의 구조를 알면 `logs`에 두었다.
+
+재사용 컴포넌트는 14개이며 모두 prop에 따라 표시나 동작이 달라진다.
+
+| 컴포넌트 | 주요 props | 달라지는 점 |
+|---|---|---|
+| `Button` | `variant`, `loading`, `disabled` | 색, 진행 중 문구, 비활성화 |
+| `Field` | `label`, `error`, `hint` | 라벨, 오류 문장, 도움말 |
+| `TextInput`, `TextArea`, `Select` | `value`, `onChange`, `error` | 입력값과 오류 표시 |
+| `Loading` | `message` | 불러오는 중 문구 |
+| `ErrorState` | `detail`, `onRetry` | 실패 이유, 다시 시도 버튼 |
+| `EmptyState` | `message`, `children` | 빈 상태 문구, 다음 행동 링크 |
+| `Toast` | `message`, `onClose` | 알림 문장과 닫기 |
+| `LogCard`, `LogList` | `log`, `logs`, `headingLevel` | 기록 내용, 제목 단계 |
+| `LogForm` | `initialValues`, `onSubmit`, `submitLabel` | 등록과 수정 구분 |
+| `CategoryFilter` | `value`, `onChange` | 선택된 분류 |
+| `ContentPreview` | `content` | 미리보기와 글자 수 |
+
+### 5.2 props와 state, 상태를 둔 위치
+
+props는 부모가 내려주는 읽기 전용 값이고, state는 컴포넌트가 스스로 기억하고 바꾸는 값이다. 상태는 그 값을 쓰는 컴포넌트들의 가장 가까운 공통 위치에 두었다.
+
+| 상태 | 둔 위치 | 이유 |
+|---|---|---|
+| 입력값, 필드 오류, 제출 중, 저장 실패 | `LogForm` | 폼 밖에서는 쓰지 않는다 |
+| 목록과 상세 데이터, 로딩, 에러 | `useLogs`, `useLog` | 조회 흐름을 페이지의 화면 코드와 분리한다 |
+| 분류 필터 | 주소의 `?category=` | 새로고침해도 유지되고 주소로 공유할 수 있다 |
+| 삭제 중, 삭제 실패 | `LogDetailPage` | 상세 화면의 삭제 버튼에서만 쓴다 |
+| 알림 | `ToastProvider` | 저장 뒤 페이지가 바뀌어도 남아야 한다 |
+
+하향 흐름은 값이 props로 내려가는 방향이다. `LogListPage`가 가진 필터 값은 `CategoryFilter`의 `value`로, 조회한 기록은 `LogList`를 거쳐 `LogCard`로 내려간다. 상향 흐름은 자식이 부모가 준 함수를 불러 변화를 알리는 방향이다. `CategoryFilter`는 필터를 직접 바꾸지 않고 `onChange`를 부르고, `LogForm`은 저장 방법을 모른 채 검증한 값을 `onSubmit`으로 넘긴다. 그래서 같은 폼을 등록과 수정에 쓸 수 있다.
+
+### 5.3 useEffect의 실행 시점과 데이터 요청
+
+`useEffect`는 렌더링 결과가 화면에 반영된 뒤 실행된다. 처음 나타날 때 한 번 실행되고, 이후에는 의존성 배열의 값이 바뀐 렌더링 뒤에만 다시 실행된다. 데이터 요청은 렌더링 계산이 아니라 외부 시스템과 맞추는 작업이므로 `useEffect` 안에서 처리했다.
+
+| 훅 | 의존성 | 다시 요청하는 때 |
+|---|---|---|
+| `useLogs(category)` | `category`, `requestKey` | 분류를 바꾸거나 다시 시도를 누를 때 |
+| `useLog(id)` | `id`, `requestKey` | 라우트 파라미터가 바뀌거나 다시 시도를 누를 때 |
+
+`requestKey`는 조회 조건과 다시 시도 횟수를 합친 값이다. 마지막으로 받은 응답의 키가 현재 키와 다르면 로딩으로 판단한다.
+
+분류를 빠르게 바꾸면 이전 요청의 응답이 나중에 도착해 최신 목록을 덮어쓸 수 있다. 정리 함수에서 `ignore`를 `true`로 바꿔 늦은 응답을 버리도록 했다. 개발 모드의 `StrictMode`는 effect를 한 번 더 실행하므로 개발 중에는 처음 요청이 두 번 보일 수 있다.
+
+### 5.4 로딩, 성공, 실패, 빈 상태의 표현
+
+조회 훅이 `status`와 `data`를 돌려주면 홈, 목록, 상세, 수정 화면이 같은 순서로 판단하고 같은 컴포넌트를 쓴다.
+
+| 상태 | 조건 | 화면 |
+|---|---|---|
+| 로딩 | `status`가 `loading` | `Loading`: 스피너와 문구 |
+| 실패 | `status`가 `error` | `ErrorState`: 실패 문구, 이유, 다시 시도 버튼 |
+| 빈 상태 | `success`이고 데이터가 없음 | `EmptyState`: 안내 문구와 이동 링크 |
+| 성공 | `success`이고 데이터가 있음 | 목록, 상세, 수정 폼 |
+
+Supabase는 요청이 실패해도 예외를 던지지 않고 `error`를 돌려준다. `logsApi.js`에서 이를 예외로 바꿔 모든 실패가 같은 경로로 처리되게 했다. 수정이나 삭제 결과가 0건일 때도 성공으로 넘기지 않고 실패로 처리한다.
+
+### 5.5 등록 기능으로 본 전체 연결
+
+새 기록을 등록하는 과정은 라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링 순서로 이어진다.
+
+1. **라우팅**: 새 기록 링크를 누르면 주소가 `/logs/new`로 바뀌고 `App.jsx`의 라우트가 `LogCreatePage`를 고른다.
+2. **컴포넌트**: `LogCreatePage`가 빈 초깃값과 저장 함수를 `LogForm`에 props로 내려준다.
+3. **상태**: `LogForm`이 입력값을 state로 가진다. 입력 칸은 이 값을 표시하는 controlled input이다.
+4. **이벤트**: 입력하면 `handleChange`가 state를 바꾸고, 제출하면 `handleSubmit`이 검증한 뒤 `onSubmit`을 부른다.
+5. **렌더링**: 입력할 때마다 미리보기가 바뀌고, 제출 중에는 버튼이 비활성화되며 '저장 중...'으로 바뀐다. 성공하면 상세 화면으로 이동하고 알림이 뜬다. 실패하면 폼에 이유가 표시되고 입력값은 그대로 남는다.
+
+## 6. 상태 변경이 렌더링으로 이어지는 지점
+
+| 사용자 이벤트 | 상태 변경 | 렌더링 변화 | 코드 |
+|---|---|---|---|
+| 분류 선택 | 주소의 `category` | 목록과 건수 | `LogListPage`, `useLogs` |
+| 내용 입력 | `values.content` | 미리보기와 글자 수 | `LogForm`, `ContentPreview` |
+| 빈 폼 제출 | `errors` | 필드 아래 오류 문장, 첫 오류 칸으로 초점 이동 | `LogForm`, `Field` |
+| 저장 버튼 클릭 | `isSubmitting` | 버튼 비활성화와 진행 중 문구 | `LogForm`, `Button` |
+| 저장이나 삭제 성공 | `toast` | 알림 표시, 5초 뒤 사라짐 | `ToastProvider`, `Toast` |
+
+## 7. 폼 검증과 실패 처리
+
+등록과 수정 폼은 `validateLog.js`의 같은 규칙을 쓴다. 제목은 1자 이상 100자 이하, 학습 시간은 0 이상의 정수여야 하고 분류, 날짜, 내용도 필수다. 하나라도 어긋나면 요청을 보내지 않는다. 화면 검증을 거치지 않은 요청에도 대비하려고 데이터베이스 테이블에도 제약 조건을 두었다.
+
+삭제는 되돌릴 수 없으므로 확인 창을 거친다. 실패 문장은 알림 대신 폼이나 상세 화면 안에 표시한다. 알림은 5초 뒤 사라지지만 실패 이유는 고칠 때까지 보여야 하기 때문이다.
+
+## 8. 보너스 과제
+
+- **전역 상태(알림)**: Context로 관리했다. 저장에 성공하면 폼 페이지가 사라지므로 알림 상태를 라우트보다 위에 두었다. 페이지는 `useToast()`로 문장만 전달하고 표시 방법은 알지 못한다.
+- **메모이제이션(`useCallback`)**: Context로 전달하는 `showToast` 함수에 적용했다. 알림이 뜨고 사라질 때 `ToastProvider`가 다시 렌더링되어도 함수가 새로 만들어지지 않으므로, Context 값이 바뀌어 페이지까지 다시 렌더링되는 일을 막으려는 목적이다. 렌더링 횟수나 속도 차이는 측정하지 않았다.
+- **인증**: 구현하지 않았다.
+
+## 9. 환경변수와 접근 권한
+
+`.env`는 `.gitignore`에 넣어 저장소에 올리지 않았고, 이름만 적은 `.env.example`을 올렸다. 배포 환경에서는 Vercel 대시보드에 같은 이름으로 등록했다.
+
+`VITE_`로 시작하는 값은 빌드 결과에 포함되어 브라우저에 공개된다. 따라서 Publishable key를 환경변수로 나눈 목적은 비밀 유지가 아니라, 코드 수정 없이 접속 대상을 바꾸고 다른 사람이 자신의 Supabase 프로젝트를 연결할 수 있게 하는 것이다. 데이터 접근 범위는 키가 아니라 행 수준 보안(RLS) 정책이 정한다.
+
+## 10. 검증 기록
+
+### 10.1 배포 환경 확인
+
+2026년 12월 22일, 커밋 `49db99e`를 배포한 주소를 Chrome에서 확인했다. 테스트 기록은 확인 뒤 지웠다.
+
+| 항목 | 결과 |
+|---|---|
+| 목록과 상세 조회 | 기록 3건과 `/logs/1`의 내용이 표시됨 |
+| 등록 | 상세 화면으로 이동하고 알림이 표시됨 |
+| 수정 | 새로고침한 뒤에도 바뀐 제목이 유지됨 |
+| 삭제 | 목록으로 이동하고 알림이 표시되며 해당 기록이 사라짐 |
+| 주소 직접 접속 | `/logs/1`, `/logs/new`에서 화면이 나옴 |
+| 잘못된 주소 | Not Found 페이지가 표시됨 |
+
+목록과 상세 조회, 수정 뒤 새로고침, 주소 직접 접속은 알림을 추가하기 전 커밋 `3fec5b2`의 배포에서 확인했고, 알림을 포함한 등록, 수정, 삭제는 `49db99e`에서 다시 확인했다. 배포 환경의 삭제 확인 창은 자동으로 승인되게 하고 점검했으며, 확인 창을 직접 누르는 과정은 로컬 개발 서버에서 확인했다.
+
+### 10.2 자동화 브라우저 확인
+
+실패 상황처럼 실제 서버에서 만들기 어려운 경우는 Supabase 응답을 흉내 낸 별도 환경에서 헤드리스 Chrome으로 확인했다. 확인용 스크립트는 저장소에 포함하지 않았다.
+
+- API 키 오류 응답을 주면 목록에 `ErrorState`가 표시되고, 다시 시도를 누르면 목록이 나왔다.
+- 등록 요청이 실패하면 폼에 이유가 표시되고 버튼을 다시 누를 수 있었다. 성공 알림은 뜨지 않았다.
+- 분류를 연달아 바꾼 뒤 앞선 요청의 응답을 늦게 보내도 나중에 고른 분류의 목록이 유지됐다.
+- 빈 폼을 제출하면 오류 3개가 표시되고 제목 칸으로 초점이 이동했다.
+
+### 10.3 키보드와 코드 점검
+
+- **키보드**: `/`, `/logs`, `/logs/2`에서 마우스 없이 Tab과 Enter만으로 메뉴를 이동했다. 자동화 브라우저에서는 등록과 알림 닫기도 키보드로 동작했다. 화면 낭독기로는 확인하지 않았다.
+- **코드 검사**: Oxlint 경고가 0건이고, 함수별 순환 복잡도는 최대 9였다.
+- **새 복제본**: 저장소를 새로 복제해 `npm ci`, `npm run lint`, `npm run build`가 성공하는 것을 확인했다.
+- **복구 SQL**: 테스트용 Postgres에서 기록을 바꾸고 지운 뒤 `reset.sql`로 예시 3건이 복구되는 것을 확인했다. 실제 Supabase 프로젝트에서는 실행하지 않았다.
+
+## 11. 한계
+
+- **접근 제한 없음**: 로그인이 없고 RLS 정책이 익명 사용자에게 CRUD를 모두 허용한다. 배포 주소를 아는 누구나 기록을 고치거나 지울 수 있다. 인증을 추가하면 작성자만 수정할 수 있도록 정책을 바꿔야 한다.
+- **무료 프로젝트 정지**: Supabase 무료 프로젝트는 일주일 동안 활동이 적으면 일시 정지될 수 있다. 정지되면 대시보드에서 복원해야 한다.
+- **목록 전체 조회**: 목록과 홈 화면은 기록을 나누지 않고 모두 불러온다. 기록이 많아지면 페이지 나누기가 필요하다.
+- **영문 오류 이유**: 서버가 보낸 실패 이유는 원문 그대로 표시되어 영어로 나올 수 있다.
