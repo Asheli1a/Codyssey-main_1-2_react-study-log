@@ -298,3 +298,41 @@ main.container {
   background: var(--surface);
   border: 1px solid var(--border);
 }
+
+/* 알림 */
+.toast-region {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  max-width: calc(100vw - 32px);
+  border-radius: 6px;
+  background: var(--text);
+  color: #ffffff;
+}
+
+.toast {
+  margin: 0;
+  padding: 10px 4px 10px 16px;
+}
+
+.toast-close {
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2em;
+  cursor: pointer;
+}
+
+.toast-close:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -4px;
+}
+
+/* 상세 화면: 본문과 버튼 사이 간격 */
+.log-detail .actions {
+  margin-top: 24px;
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLog } from '../hooks/useLog.js'
+import { useToast } from '../context/toastContext.js'
 import { deleteLog } from '../lib/logsApi.js'
 import Button from '../components/ui/Button.jsx'
 import Loading from '../components/ui/Loading.jsx'
@@ -11,6 +12,7 @@ export default function LogDetailPage() {
   // 주소 /logs/:id 의 :id 값을 읽는다. 값은 항상 문자열이다.
   const { id } = useParams()
   const navigate = useNavigate()
+  const showToast = useToast()
   const { status, data: log, error, refetch } = useLog(id)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -21,6 +23,7 @@ export default function LogDetailPage() {
     setDeleteError('')
     try {
       await deleteLog(id)
+      showToast('학습 기록을 삭제했습니다.')
       navigate('/logs', { replace: true })
     } catch (err) {
       setDeleteError(err?.message || '삭제에 실패했습니다.')

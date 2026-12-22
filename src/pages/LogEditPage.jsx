@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLog } from '../hooks/useLog.js'
+import { useToast } from '../context/toastContext.js'
 import { updateLog } from '../lib/logsApi.js'
 import { toFormValues } from '../lib/validateLog.js'
 import LogForm from '../components/logs/LogForm.jsx'
@@ -10,10 +11,12 @@ import EmptyState from '../components/ui/EmptyState.jsx'
 export default function LogEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const showToast = useToast()
   const { status, data: log, error, refetch } = useLog(id)
 
   async function handleSubmit(payload) {
     await updateLog(id, payload)
+    showToast('수정한 내용을 저장했습니다.')
     navigate(`/logs/${id}`)
   }
 
