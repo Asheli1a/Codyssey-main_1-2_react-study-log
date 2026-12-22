@@ -12,7 +12,7 @@ export function useLogs(category = '') {
   const requestKey = `${category}#${reloadKey}`
 
   useEffect(() => {
-    // 필터가 빠르게 바뀌면 이전 요청의 늦은 응답이 최신 결과를 덮어쓸 수 있어, 정리 함수에서 무시 표시를 한다.
+    // 필터가 빠르게 바뀌면 이전 요청의 늦은 응답이 저장되어 화면이 로딩 상태에서 멈출 수 있어, 정리 함수에서 무시 표시를 한다.
     let ignore = false
 
     fetchLogs({ category })
