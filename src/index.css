@@ -63,6 +63,7 @@ main.container {
   align-items: center;
   justify-content: space-between;
   min-height: 56px;
+  padding-block: 8px;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -335,4 +336,28 @@ main.container {
 /* 상세 화면: 본문과 버튼 사이 간격 */
 .log-detail .actions {
   margin-top: 24px;
+}
+
+/* 로그인 */
+.auth-form {
+  max-width: 360px;
+}
+
+.auth-switch {
+  margin-top: 24px;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-email {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.9em;
 }

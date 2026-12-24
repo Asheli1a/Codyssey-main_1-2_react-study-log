@@ -3,7 +3,7 @@ import { supabase, supabaseConfigError } from './supabase.js'
 // Supabase의 study_logs 테이블에 대한 CRUD.
 // 페이지와 훅은 이 파일의 함수만 부르므로, 저장소가 바뀌어도 함수 이름과 반환 형태만 지키면 된다.
 const TABLE = 'study_logs'
-const COLUMNS = 'id, title, content, category, study_minutes, studied_on, created_at, updated_at'
+const COLUMNS = 'id, user_id, title, content, category, study_minutes, studied_on, created_at, updated_at'
 
 function db() {
   if (!supabase) throw new Error(supabaseConfigError)
@@ -38,6 +38,7 @@ export async function fetchLog(id) {
   return unwrap(await db().from(TABLE).select(COLUMNS).eq('id', logId).maybeSingle())
 }
 
+// 작성자(user_id)는 보내지 않는다. 데이터베이스가 로그인 정보(auth.uid())로 채운다.
 export async function createLog(payload) {
   return unwrap(await db().from(TABLE).insert(payload).select(COLUMNS).single())
 }

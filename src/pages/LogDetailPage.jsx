@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLog } from '../hooks/useLog.js'
+import { useAuth } from '../context/authContext.js'
 import { useToast } from '../context/toastContext.js'
 import { deleteLog } from '../lib/logsApi.js'
 import Button from '../components/ui/Button.jsx'
@@ -13,6 +14,7 @@ export default function LogDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const showToast = useToast()
+  const { user } = useAuth()
   const { status, data: log, error, refetch } = useLog(id)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -41,6 +43,8 @@ export default function LogDetailPage() {
     )
   }
 
+  const isOwner = Boolean(user) && log.user_id === user.id
+
   return (
     <article className="log-detail">
       <h1>{log.title}</h1>
@@ -53,13 +57,18 @@ export default function LogDetailPage() {
           {deleteError}
         </p>
       )}
+      {!isOwner && <p className="meta">수정과 삭제는 작성자만 할 수 있습니다.</p>}
       <div className="actions">
-        <Link to={`/logs/${log.id}/edit`} className="btn btn-secondary">
-          수정
-        </Link>
-        <Button variant="danger" onClick={handleDelete} loading={isDeleting} loadingText="삭제 중...">
-          삭제
-        </Button>
+        {isOwner && (
+          <>
+            <Link to={`/logs/${log.id}/edit`} className="btn btn-secondary">
+              수정
+            </Link>
+            <Button variant="danger" onClick={handleDelete} loading={isDeleting} loadingText="삭제 중...">
+              삭제
+            </Button>
+          </>
+        )}
         <Link to="/logs">목록으로</Link>
       </div>
     </article>

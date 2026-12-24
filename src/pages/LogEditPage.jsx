@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLog } from '../hooks/useLog.js'
+import { useAuth } from '../context/authContext.js'
 import { useToast } from '../context/toastContext.js'
 import { updateLog } from '../lib/logsApi.js'
 import { toFormValues } from '../lib/validateLog.js'
@@ -12,6 +13,7 @@ export default function LogEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const showToast = useToast()
+  const { user } = useAuth()
   const { status, data: log, error, refetch } = useLog(id)
 
   async function handleSubmit(payload) {
@@ -26,6 +28,14 @@ export default function LogEditPage() {
     return (
       <EmptyState message={`${id}번 기록을 찾을 수 없어 수정할 수 없습니다.`}>
         <Link to="/logs">목록으로</Link>
+      </EmptyState>
+    )
+  }
+
+  if (log.user_id !== user.id) {
+    return (
+      <EmptyState message="작성자만 수정할 수 있는 기록입니다.">
+        <Link to={`/logs/${id}`}>상세로 돌아가기</Link>
       </EmptyState>
     )
   }

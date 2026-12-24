@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router'
+import UserMenu from './UserMenu.jsx'
 
 const NAV_ITEMS = [
   { to: '/', label: '홈', end: true },
@@ -25,6 +26,7 @@ export default function Header() {
             ))}
           </ul>
         </nav>
+        <UserMenu />
       </div>
     </header>
   )
